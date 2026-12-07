@@ -1,15 +1,19 @@
 {
-  "name": "react-example",
+  "name": "laras-etam",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Ruang Kreatif Notasi Musik Nusantara — Aplikasi penulisan partitur notasi Kepatihan Jawa & Not Angka",
   "type": "module",
+  "license": "MIT",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build && node scripts/build-offline.mjs",
     "build:offline": "node scripts/build-offline.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js .tmp-offline-dist",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "lint:rules": "eslint firestore.rules",
+    "test": "tsx --test tests/notasi.test.ts firestore.rules.test.ts"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",

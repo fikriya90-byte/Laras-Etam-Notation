@@ -36,17 +36,21 @@ jobs:
             npm install
           fi
 
-      - name: Jalankan pemeriksaan tipe TypeScript
-        run: npm run lint
+      - name: Jalankan pemeriksaan tipe TypeScript & aturan keamanan Firestore
+        run: |
+          npm run lint
+          npm run lint:rules
 
       - name: Jalankan pengujian unit
-        run: npx tsx --test tests/notasi.test.ts firestore.rules.test.ts
+        run: npm test
 
       - name: Bangun aplikasi PWA & berkas offline tunggal
         env:
           VITE_BASE_PATH: ${{ endsWith(github.event.repository.name, '.github.io') && '/' || format('/{0}/', github.event.repository.name) }}
         run: |
           npm run build
+          test -f dist/index.html
+          test -f dist/laras-etam-offline.html
           cp dist/index.html dist/404.html
           touch dist/.nojekyll
 

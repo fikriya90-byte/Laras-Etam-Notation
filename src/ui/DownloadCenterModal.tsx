@@ -102,7 +102,8 @@ export const DownloadCenterModal: React.FC<DownloadCenterModalProps> = ({
     setHtmlError(null);
     setDownloadingHtml(true);
     try {
-      const resp = await fetch('./laras-etam-offline.html', { cache: 'no-store' });
+      const offlineBundleUrl = `${import.meta.env.BASE_URL}laras-etam-offline.html`;
+      const resp = await fetch(offlineBundleUrl, { cache: 'no-store' });
       if (!resp.ok) {
         throw new Error(`Status ${resp.status}`);
       }

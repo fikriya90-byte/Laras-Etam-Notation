@@ -58,6 +58,7 @@ export default defineConfig(() => {
                   'Aplikasi penulisan partitur notasi Kepatihan Jawa & Not Angka dengan penyimpanan lokal penuh dan audio gamelan.',
                 theme_color: '#7A4A2B',
                 background_color: '#F7F4EE',
+                lang: 'id',
                 display: 'standalone',
                 start_url: basePath,
                 scope: basePath,
@@ -85,7 +86,7 @@ export default defineConfig(() => {
               workbox: {
                 maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
                 globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,ttf}'],
-                globIgnores: ['**/laras-etam-offline.html'],
+                globIgnores: ['**/laras-etam-offline.html', '**/assets/aistudio/**'],
                 runtimeCaching: [
                   {
                     urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -133,8 +134,12 @@ export default defineConfig(() => {
           if (error || isSingleFile) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const distAistudioAssets = path.resolve(distDir, 'assets/aistudio');
+          if (fs.existsSync(distAistudioAssets)) {
+            fs.rmSync(distAistudioAssets, {recursive: true, force: true});
+          }
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -144,7 +149,7 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {

@@ -29,12 +29,21 @@ Berkas `.ttf` resmi **Kridhamardawa** tidak dibundel dalam repositori publik. Un
 
 ## Deploy Otomatis ke GitHub Pages
 
-Repositori ini sudah dilengkapi alur kerja `.github/workflows/deploy.yml` dan dukungan subpath otomatis (`VITE_BASE_PATH`):
+Repositori ini sudah dilengkapi alur kerja `.github/workflows/deploy.yml`, `.gitignore`, `.gitattributes`, dan dukungan subpath otomatis (`VITE_BASE_PATH`):
 
-1. Buat repositori baru di GitHub lalu unggah seluruh berkas proyek (`git init`, `git add .`, `git commit -m "Initial commit"`, `git push -u origin main`).
+1. Inisialisasi Git dan dorong proyek ke repositori GitHub baru Anda:
+
+```bash
+git init -b main
+git add .
+git commit -m "Initial commit: Laras Etam"
+git remote add origin https://github.com/<username>/<nama-repo>.git
+git push -u origin main
+```
+
 2. Di halaman repositori GitHub Anda, buka **Settings → Pages**.
 3. Pada bagian **Build and deployment → Source**, pilih **GitHub Actions**.
-4. Setiap push ke cabang `main` (atau `master`) akan otomatis menjalankan pengujian, membangun aplikasi PWA beserta berkas portabel `Laras-Etam-Offline.html`, dan menerbitkannya ke `https://<username>.github.io/<nama-repo>/`.
+4. Setiap `git push` ke cabang `main` (atau `master`) akan otomatis menjalankan `npm run lint`, `npm run lint:rules`, `npm test`, membangun aplikasi PWA beserta `Laras-Etam-Offline.html`, lalu menerbitkannya ke `https://<username>.github.io/<nama-repo>/` (atau `https://<username>.github.io/` bila nama repo `<username>.github.io`).
 5. *(Opsional jika memakai login Cloud)* Tambahkan domain `<username>.github.io` pada **Firebase Console → Authentication → Settings → Authorized domains**.
 
 ## Pusat Unduhan Offline & Cadangan Lengkap

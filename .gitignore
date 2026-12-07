@@ -5,6 +5,9 @@ dev-dist/
 .tmp-offline-dist/
 coverage/
 .DS_Store
+Thumbs.db
 *.log
 .env*
 !.env.example
+public/laras-etam-offline.html
+public/assets/aistudio/

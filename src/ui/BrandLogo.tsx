@@ -42,7 +42,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ className = 'h-7 w-auto' }
 
   return (
     <img
-      src={`${import.meta.env.BASE_URL}assets/aistudio/file_00000000dde482119ae8e5509b58d875_034b8170.png`}
+      src={`${import.meta.env.BASE_URL}brand-logo.png`}
       alt="Logo Laras Etam"
       className={`${className} object-contain`}
       referrerPolicy="no-referrer"
