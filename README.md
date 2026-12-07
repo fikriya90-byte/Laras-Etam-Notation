@@ -56,7 +56,7 @@ Melalui tombol **Unduh Aplikasi** pada bilah atas atau Beranda:
 
 ## Pengaturan Firebase (Untuk Pengembang / Deploy Sendiri)
 
-1. Konfigurasi klien disimpan pada `/firebase-applet-config.json`.
+1. Konfigurasi klien disimpan pada `/firebase-applet-config.json`. Nilai `apiKey` di berkas ini adalah **kunci klien publik Firebase Web SDK** (bukan kunci rahasia server); jika tab **Security and quality** GitHub menandainya pada *Secret scanning*, batasi *HTTP referrers* kunci tersebut di Google Cloud Console hanya ke domain `https://<username>.github.io/*` lalu tutup peringatan sebagai *Used in public client*.
 2. Pastikan metode masuk **Google** dan **Email/Password** diaktifkan pada **Firebase Console → Authentication → Sign-in method**.
 3. Tinjau ulang `/firestore.rules` sebelum membagikan aplikasi secara luas untuk memastikan pembatasan akses pemilik (`users/{uid}`) dan aturan tautan baca-saja (`shared/{shareId}`) sesuai kebutuhan Anda.
 
