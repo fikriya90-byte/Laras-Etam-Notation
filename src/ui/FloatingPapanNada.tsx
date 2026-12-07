@@ -46,6 +46,11 @@ interface FloatingPapanNadaProps {
   onInsertKendhang: (kode: KendhangCode) => void;
   onInsertPenanda: (kode: PenandaCode) => void;
   onShiftActiveOctave: (delta: 1 | -1) => void;
+  onTransformSelection?: (
+    kind: 'retrograde' | 'invert' | 'doubleDuration' | 'halfDuration'
+  ) => void;
+  onSwapLayers12?: () => void;
+  onRespaceReset?: () => void;
   onBackspace: () => void;
   onCancelPending: () => void;
   onClose: () => void;
@@ -101,12 +106,13 @@ const KOLOTOMIK_CODES: ModifierCode[] = ['N', 'P', '=', '-', 'G', 'S0', 'S9', 'S
 const VOKAL_CODES: ModifierCode[] = ['Z', 'X', 'C', 'GR', 'JV'];
 const REBAB_CODES: ModifierCode[] = ['KM', 'KR'];
 
-const TABS: Array<{ id: FloatingPadTabId; label: string }> = [
-  { id: 'nada', label: 'Nada & Harga' },
-  { id: 'kolotomik', label: 'Kolotomik' },
-  { id: 'kendhang', label: 'Kĕndhang (28)' },
-  { id: 'vokal', label: 'Vokal & Rĕbab' },
-  { id: 'penanda', label: 'Penanda (12)' },
+const TABS: Array<{ id: FloatingPadTabId; label: string; fKey: string }> = [
+  { id: 'nada', label: 'Nada & Harga', fKey: 'F7' },
+  { id: 'kolotomik', label: 'Kolotomik', fKey: 'F8' },
+  { id: 'kendhang', label: 'Kĕndhang (28)', fKey: 'F9' },
+  { id: 'penanda', label: 'Penanda (12)', fKey: 'F10' },
+  { id: 'vokal', label: 'Vokal & Rĕbab', fKey: 'F11' },
+  { id: 'transformasi', label: 'Transformasi', fKey: 'F12' },
 ];
 
 export const FloatingPapanNada: React.FC<FloatingPapanNadaProps> = ({
@@ -130,6 +136,9 @@ export const FloatingPapanNada: React.FC<FloatingPapanNadaProps> = ({
   onInsertKendhang,
   onInsertPenanda,
   onShiftActiveOctave,
+  onTransformSelection,
+  onSwapLayers12,
+  onRespaceReset,
   onBackspace,
   onCancelPending,
   onClose,
@@ -304,13 +313,14 @@ export const FloatingPapanNada: React.FC<FloatingPapanNadaProps> = ({
                 role="tab"
                 aria-selected={padState.tab === t.id}
                 onClick={() => onUpdatePadState({ tab: t.id })}
-                className={`px-2.5 py-1.5 text-xs font-medium rounded-t border-t border-x transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-2 py-1.5 text-xs font-medium rounded-t border-t border-x transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1 ${
                   padState.tab === t.id
                     ? 'bg-white dark:bg-[#1E1A16] border-[#DDD5C8] dark:border-[#3A342C] text-[#7A4A2B] dark:text-[#E2A875] font-semibold -mb-px pb-2'
                     : 'border-transparent text-[#6B6257] dark:text-[#B5AB9C] hover:text-[#1F1B16] dark:hover:text-[#F3EFE8]'
                 }`}
               >
-                {t.label}
+                <span>{t.label}</span>
+                <span className="text-[9px] font-mono-tabular opacity-65">{t.fKey}</span>
               </button>
             ))}
           </div>
@@ -689,6 +699,80 @@ export const FloatingPapanNada: React.FC<FloatingPapanNadaProps> = ({
                       </button>
                     );
                   })}
+                </div>
+              </div>
+            )}
+
+            {padState.tab === 'transformasi' && (
+              <div className="space-y-3">
+                <div className="text-[11px] font-semibold text-[#6B6257] dark:text-[#B5AB9C]">
+                  Transformasi Melodi, Nilai Ketukan &amp; Lapisan (F12)
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onShiftActiveOctave(1)}
+                    className="min-h-[44px] p-2 rounded border border-[#DDD5C8] dark:border-[#3A342C] hover:border-[#7A4A2B] text-left text-xs font-medium"
+                  >
+                    ↑ Naik Oktaf (&apos;)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onShiftActiveOctave(-1)}
+                    className="min-h-[44px] p-2 rounded border border-[#DDD5C8] dark:border-[#3A342C] hover:border-[#7A4A2B] text-left text-xs font-medium"
+                  >
+                    ↓ Turun Oktaf (,)
+                  </button>
+                  {onSwapLayers12 && (
+                    <button
+                      type="button"
+                      onClick={onSwapLayers12}
+                      className="min-h-[44px] p-2 rounded border border-[#DDD5C8] dark:border-[#3A342C] hover:border-[#7A4A2B] text-left text-xs font-medium"
+                    >
+                      Tukar Lapisan 1↔2 (⇧V)
+                    </button>
+                  )}
+                  {onTransformSelection && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onTransformSelection('retrograde')}
+                        className="min-h-[44px] p-2 rounded border border-[#DDD5C8] dark:border-[#3A342C] hover:border-[#7A4A2B] text-left text-xs font-medium"
+                      >
+                        Balik Urutan (Retrograde)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onTransformSelection('invert')}
+                        className="min-h-[44px] p-2 rounded border border-[#DDD5C8] dark:border-[#3A342C] hover:border-[#7A4A2B] text-left text-xs font-medium"
+                      >
+                        Inversi Kontur Melodi
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onTransformSelection('halfDuration')}
+                        className="min-h-[44px] p-2 rounded border border-[#DDD5C8] dark:border-[#3A342C] hover:border-[#7A4A2B] text-left text-xs font-medium"
+                      >
+                        Percepat Durasi (½×)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onTransformSelection('doubleDuration')}
+                        className="min-h-[44px] p-2 rounded border border-[#DDD5C8] dark:border-[#3A342C] hover:border-[#7A4A2B] text-left text-xs font-medium"
+                      >
+                        Gandakan Durasi (2×)
+                      </button>
+                    </>
+                  )}
+                  {onRespaceReset && (
+                    <button
+                      type="button"
+                      onClick={onRespaceReset}
+                      className="min-h-[44px] p-2 rounded border border-[#DDD5C8] dark:border-[#3A342C] hover:border-[#7A4A2B] text-left text-xs font-medium"
+                    >
+                      Reset Spasi Manual
+                    </button>
+                  )}
                 </div>
               </div>
             )}

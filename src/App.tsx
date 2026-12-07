@@ -109,6 +109,10 @@ import { StatusBar } from './ui/StatusBar';
 import { FloatingLockedDuration, FloatingPapanNada } from './ui/FloatingPapanNada';
 import { OfflineIndicator } from './ui/PWAInstallAndOffline';
 import { DownloadCenterModal } from './ui/DownloadCenterModal';
+import { QuickStartModal } from './ui/QuickStartModal';
+import { FloatingNavigatorPanel } from './ui/FloatingNavigatorPanel';
+import { EngravingHouseStyleModal } from './ui/EngravingHouseStyleModal';
+import { WorksheetModal } from './ui/WorksheetModal';
 import { HomeProjectsView } from './ui/HomeProjectsView';
 import { MixerPerangkatModal } from './ui/MixerPerangkatModal';
 import { AccountView } from './ui/AccountView';
@@ -118,6 +122,7 @@ import { FontTestView } from './ui/FontTestView';
 import { ScoreHeaderModal } from './ui/ScoreHeaderModal';
 import { LarasSwitchModal } from './ui/LarasSwitchModal';
 import { HelpModal } from './ui/HelpModal';
+import { formatShortcutForOS } from './notasi/platform';
 import {
   ClipboardImportModal,
   CommandItem,
@@ -332,6 +337,11 @@ export default function App() {
   const [showPrintPreview, setShowPrintPreview] = useState(false);
   const [showMacroModal, setShowMacroModal] = useState(false);
   const [showDownloadCenter, setShowDownloadCenter] = useState(false);
+  const [showQuickStart, setShowQuickStart] = useState(false);
+  const [showNavigator, setShowNavigator] = useState(false);
+  const [showEngravingModal, setShowEngravingModal] = useState(false);
+  const [showWorksheetModal, setShowWorksheetModal] = useState(false);
+  const [openTabs, setOpenTabs] = useState<Score[]>(() => [state.score]);
   const [insertTextKind, setInsertTextKind] = useState<'staf' | 'sistem' | null>(null);
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [larasSwitchConflicts, setLarasSwitchConflicts] = useState<
@@ -387,10 +397,20 @@ export default function App() {
     [validationIssues]
   );
 
-  // Auto-dismiss toast & muat snapshot per partitur
+  // Auto-dismiss toast & muat snapshot per partitur & sinkron tab dokumen
   useEffect(() => {
     setSnapshots(loadScoreSnapshots(score.id));
   }, [score.id]);
+
+  useEffect(() => {
+    setOpenTabs((prev) => {
+      const idx = prev.findIndex((t) => t.id === score.id);
+      if (idx >= 0) {
+        return prev.map((t, i) => (i === idx ? score : t));
+      }
+      return [...prev, score].slice(-8);
+    });
+  }, [score]);
 
   useEffect(() => {
     if (!toast) return;
@@ -914,6 +934,12 @@ export default function App() {
         return;
       }
 
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === 'KeyN') {
+        e.preventDefault();
+        setShowQuickStart(true);
+        return;
+      }
+
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.code === 'KeyS') {
         if (currentPage === 'editor' && !readOnlyShare) {
           e.preventDefault();
@@ -930,10 +956,78 @@ export default function App() {
         return;
       }
 
-      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyK') {
+      if (
+        (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyK') ||
+        ((e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey && e.code === 'KeyK')
+      ) {
         if (!readOnlyShare) {
           e.preventDefault();
           updateFloatingPadState({ isOpen: !floatingPadState.isOpen });
+        }
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey && e.code === 'KeyN') {
+        e.preventDefault();
+        setShowNavigator((v) => !v);
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.code === 'KeyI') {
+        e.preventDefault();
+        setInspectorOpen((v) => !v);
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.code === 'KeyE') {
+        e.preventDefault();
+        setShowEngravingModal(true);
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.code === 'KeyH') {
+        e.preventDefault();
+        const nextVal = !prefs.tampilkanPenandaTersembunyi;
+        const nextPrefs = { ...prefs, tampilkanPenandaTersembunyi: nextVal };
+        setPrefs(nextPrefs);
+        savePreferences(nextPrefs);
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.code === 'KeyN') {
+        if (!readOnlyShare) {
+          e.preventDefault();
+          dispatch({ type: 'RESPACE_RESET' });
+        }
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === 'Digit0') {
+        e.preventDefault();
+        setZoomPercent(100);
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === 'KeyB') {
+        if (!readOnlyShare) {
+          e.preventDefault();
+          if (e.shiftKey) {
+            dispatch({ type: 'INSERT_GATRA_AFTER' });
+          } else {
+            const len =
+              score.bagian[activeCell.bagianIdx]?.instrumen[activeCell.instrumenIdx]?.gatra.length ?? 1;
+            dispatch({
+              type: 'SET_ACTIVE_CELL',
+              address: {
+                bagianIdx: activeCell.bagianIdx,
+                instrumenIdx: activeCell.instrumenIdx,
+                gatraIdx: Math.max(0, len - 1),
+                selIdx: 0,
+                barisTangan: activeCell.barisTangan ?? 'kanan',
+              },
+            });
+            dispatch({ type: 'INSERT_GATRA_AFTER' });
+          }
         }
         return;
       }
@@ -950,6 +1044,9 @@ export default function App() {
         showShortcutsModal ||
         showPrintPreview ||
         showMacroModal ||
+        showQuickStart ||
+        showEngravingModal ||
+        showWorksheetModal ||
         insertTextKind !== null ||
         tourStep !== null ||
         larasSwitchConflicts !== null;
@@ -967,6 +1064,9 @@ export default function App() {
           setShowShortcutsModal(false);
           setShowPrintPreview(false);
           setShowMacroModal(false);
+          setShowQuickStart(false);
+          setShowEngravingModal(false);
+          setShowWorksheetModal(false);
           setInsertTextKind(null);
           setTourStep(null);
           setLarasSwitchConflicts(null);
@@ -986,26 +1086,45 @@ export default function App() {
         return;
       }
 
-      // Tata letak keypad F7–F10 & tukar lapisan Shift+V
+      // Tata letak keypad F7–F12 & Panorama Shift+P & tukar lapisan Shift+V
       if (!e.ctrlKey && !e.metaKey && !e.altKey) {
         if (e.code === 'F7') {
           e.preventDefault();
           setKeypadLayout('nada');
+          if (floatingPadState.isOpen) updateFloatingPadState({ tab: 'nada' });
           return;
         }
         if (e.code === 'F8') {
           e.preventDefault();
           setKeypadLayout('kolotomik');
+          if (floatingPadState.isOpen) updateFloatingPadState({ tab: 'kolotomik' });
           return;
         }
         if (e.code === 'F9') {
           e.preventDefault();
           setKeypadLayout('kendhang');
+          if (floatingPadState.isOpen) updateFloatingPadState({ tab: 'kendhang' });
           return;
         }
         if (e.code === 'F10') {
           e.preventDefault();
           setKeypadLayout('penanda');
+          if (floatingPadState.isOpen) updateFloatingPadState({ tab: 'penanda' });
+          return;
+        }
+        if (e.code === 'F11' && floatingPadState.isOpen) {
+          e.preventDefault();
+          updateFloatingPadState({ tab: 'vokal' });
+          return;
+        }
+        if (e.code === 'F12' && floatingPadState.isOpen) {
+          e.preventDefault();
+          updateFloatingPadState({ tab: 'transformasi' });
+          return;
+        }
+        if (e.shiftKey && e.code === 'KeyP') {
+          e.preventDefault();
+          setViewMode((v) => (v === 'panorama' ? 'page' : 'panorama'));
           return;
         }
         if (e.shiftKey && e.code === 'KeyV' && activeInstrument !== 'kendhangan' && !readOnlyShare) {
@@ -1219,9 +1338,15 @@ export default function App() {
     showShortcutsModal,
     showPrintPreview,
     showMacroModal,
+    showQuickStart,
+    showEngravingModal,
+    showWorksheetModal,
     insertTextKind,
     tourStep,
     larasSwitchConflicts,
+    prefs,
+    score.bagian,
+    activeCell,
     previewInsertedNote,
     handleOpenFromComputer,
     handleSaveToComputer,
@@ -1723,6 +1848,33 @@ export default function App() {
         },
       },
       {
+        id: 'cmd-quickstart',
+        label: 'Mulai Cepat / Partitur Baru (Quick Start)',
+        kategori: 'Berkas & Sinkronisasi',
+        shortcut: 'Ctrl+N',
+        run: () => setShowQuickStart(true),
+      },
+      {
+        id: 'cmd-navigator',
+        label: showNavigator ? 'Tutup Peta Navigator' : 'Buka Peta Navigator Mengambang',
+        kategori: 'Navigasi & Alat',
+        shortcut: 'Ctrl+Alt+N',
+        run: () => setShowNavigator((v) => !v),
+      },
+      {
+        id: 'cmd-engraving',
+        label: 'Aturan Ukiran (Engraving Rules) & House Style',
+        kategori: 'Tata Letak & Cetak',
+        shortcut: 'Ctrl+Shift+E',
+        run: () => setShowEngravingModal(true),
+      },
+      {
+        id: 'cmd-worksheet',
+        label: 'Buat Lembar Latihan Karawitan (Worksheet)',
+        kategori: 'Navigasi & Alat',
+        run: () => setShowWorksheetModal(true),
+      },
+      {
         id: 'cmd-settings',
         label: 'Buka Pengaturan & Font Kridhamardawa',
         kategori: 'Navigasi & Alat',
@@ -1736,6 +1888,7 @@ export default function App() {
       isPlaying,
       hideEmptyTracks,
       showVirtualKeyboard,
+      showNavigator,
       floatingPadState.isOpen,
       handleOpenFromComputer,
       handleSaveToComputer,
@@ -1873,6 +2026,7 @@ export default function App() {
           onOpenClipboardImport={() => setShowClipboardImport(true)}
           onGoToAccount={() => setCurrentPage('account')}
           onOpenDownloadCenter={() => setShowDownloadCenter(true)}
+          onOpenQuickStart={() => setShowQuickStart(true)}
         />
       )}
 
@@ -1934,6 +2088,65 @@ export default function App() {
       {/* HALAMAN EDITOR UTAMA */}
       {currentPage === 'editor' && (
         <>
+          {/* Multi-Document Tabs Bar (gaya workstation desktop) */}
+          {!focusMode && !readOnlyShare && (
+            <div className="no-print bg-[#EAE3D7] dark:bg-[#1E1A16] border-b border-[#DDD5C8] dark:border-[#3A342C] px-3 md:px-5 flex items-center gap-1 overflow-x-auto h-8 shrink-0 text-[11px]">
+              {openTabs.map((tabScore) => {
+                const active = tabScore.id === score.id;
+                return (
+                  <div
+                    key={tabScore.id}
+                    className={`inline-flex items-center gap-1.5 px-2.5 h-6 rounded-t border-t border-x shrink-0 transition-colors ${
+                      active
+                        ? 'bg-[#F0EBE2] dark:bg-[#27221C] border-[#DDD5C8] dark:border-[#3A342C] font-semibold text-[#7A4A2B] dark:text-[#E2A875]'
+                        : 'border-transparent text-[#6B6257] dark:text-[#B5AB9C] hover:bg-white/50 dark:hover:bg-[#27221C]/50'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (tabScore.id === score.id) return;
+                        stopPlayback();
+                        skipNextAutoSaveRef.current = true;
+                        rawDispatch({ type: 'LOAD_SCORE', score: tabScore });
+                      }}
+                      className="max-w-[160px] truncate"
+                      title={tabScore.judul || 'Tanpa Judul'}
+                    >
+                      {tabScore.judul || 'Tanpa Judul'}
+                    </button>
+                    {openTabs.length > 1 && (
+                      <button
+                        type="button"
+                        aria-label={`Tutup tab ${tabScore.judul}`}
+                        onClick={() => {
+                          const remaining = openTabs.filter((t) => t.id !== tabScore.id);
+                          setOpenTabs(remaining);
+                          if (tabScore.id === score.id && remaining[0]) {
+                            stopPlayback();
+                            skipNextAutoSaveRef.current = true;
+                            rawDispatch({ type: 'LOAD_SCORE', score: remaining[0] });
+                          }
+                        }}
+                        className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10"
+                      >
+                        <X className="w-2.5 h-2.5" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setShowQuickStart(true)}
+                title={`Buat partitur baru (${formatShortcutForOS('Ctrl+N')})`}
+                className="px-2 h-6 inline-flex items-center gap-1 rounded hover:bg-white/60 dark:hover:bg-[#27221C] text-[#6B6257] dark:text-[#B5AB9C] shrink-0"
+              >
+                <span>+ Baru</span>
+              </button>
+            </div>
+          )}
+
           {!focusMode && !readOnlyShare && (
             <RibbonTabBar
               score={score}
@@ -1953,6 +2166,9 @@ export default function App() {
               layerFilter={layerFilter}
               hideEmptyTracks={hideEmptyTracks}
               showVirtualKeyboard={showVirtualKeyboard}
+              navigatorOpen={showNavigator}
+              showHandles={Boolean(prefs.tampilkanPenandaTersembunyi)}
+              deskTexture={prefs.deskTexture ?? 'klasik'}
               pinnedActions={pinnedActions}
               onTogglePinAction={(id) => {
                 const next = pinnedActions.includes(id)
@@ -1965,6 +2181,16 @@ export default function App() {
                   // Abaikan
                 }
               }}
+              onOpenQuickStart={() => setShowQuickStart(true)}
+              onOpenEngraving={() => setShowEngravingModal(true)}
+              onToggleNavigator={() => setShowNavigator((v) => !v)}
+              onToggleShowHandles={() =>
+                handleUpdatePrefs({
+                  tampilkanPenandaTersembunyi: !prefs.tampilkanPenandaTersembunyi,
+                })
+              }
+              onChangeDeskTexture={(d) => handleUpdatePrefs({ deskTexture: d })}
+              onOpenWorksheet={() => setShowWorksheetModal(true)}
               onChangeNotasi={(mode: NotationMode) =>
                 dispatch({
                   type: 'UPDATE_SCORE_DIRECT',
@@ -2149,25 +2375,36 @@ export default function App() {
             inspektor penuh.
           </div>
 
-          {/* Filter Instrumen & Urutan Partitur saat Mode Per Instrumen */}
+          {/* Filter Instrumen & Dynamic Parts Tabs saat Mode Per Instrumen */}
           {viewMode === 'parts' && (
             <div className="no-print px-4 py-1.5 bg-white dark:bg-[#1E1A16] border-b border-[#DDD5C8] dark:border-[#3A342C] flex items-center justify-between flex-wrap gap-2 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="font-semibold">Tampilkan Ekstrak Instrumen:</span>
-                <select
-                  value={extractInstrument}
-                  onChange={(e) =>
-                    setExtractInstrument(e.target.value as InstrumentType | 'all')
-                  }
-                  className="rounded border border-[#DDD5C8] dark:border-[#3A342C] bg-white dark:bg-[#27221C] px-2 py-1 text-xs"
+              <div className="flex items-center gap-1.5 overflow-x-auto">
+                <span className="font-semibold shrink-0 mr-1">Dynamic Parts:</span>
+                <button
+                  type="button"
+                  onClick={() => setExtractInstrument('all')}
+                  className={`px-2 py-0.5 rounded border whitespace-nowrap ${
+                    extractInstrument === 'all'
+                      ? 'bg-[#7A4A2B] text-white border-[#7A4A2B] dark:bg-[#E2A875] dark:text-[#15120F]'
+                      : 'border-[#DDD5C8] dark:border-[#3A342C] hover:border-[#7A4A2B]'
+                  }`}
                 >
-                  <option value="all">Semua Instrumen</option>
-                  {(Object.keys(INSTRUMENT_LABELS) as InstrumentType[]).map((ins) => (
-                    <option key={ins} value={ins}>
-                      {INSTRUMENT_LABELS[ins]}
-                    </option>
-                  ))}
-                </select>
+                  Semua Instrumen
+                </button>
+                {(Object.keys(INSTRUMENT_LABELS) as InstrumentType[]).map((ins) => (
+                  <button
+                    key={ins}
+                    type="button"
+                    onClick={() => setExtractInstrument(ins)}
+                    className={`px-2 py-0.5 rounded border whitespace-nowrap ${
+                      extractInstrument === ins
+                        ? 'bg-[#7A4A2B] text-white border-[#7A4A2B] dark:bg-[#E2A875] dark:text-[#15120F]'
+                        : 'border-[#DDD5C8] dark:border-[#3A342C] hover:border-[#7A4A2B]'
+                    }`}
+                  >
+                    {INSTRUMENT_LABELS[ins]}
+                  </button>
+                ))}
               </div>
               {extractInstrument === 'all' && (
                 <div className="flex items-center gap-1.5 overflow-x-auto">
@@ -2341,6 +2578,8 @@ export default function App() {
                 useNativeFont={useNativeFont}
                 enableSs01={prefs.aktifkanSs01}
                 istirahatPanjangOtomatis={prefs.istirahatPanjangOtomatis}
+                deskTexture={prefs.deskTexture ?? 'klasik'}
+                showHandles={Boolean(prefs.tampilkanPenandaTersembunyi)}
                 readOnly={readOnlyShare}
                 onSelectCell={(addr, extend) =>
                   dispatch({
@@ -2608,9 +2847,28 @@ export default function App() {
               onShiftActiveOctave={(delta) =>
                 dispatch({ type: 'SHIFT_ACTIVE_OCTAVE', delta })
               }
+              onTransformSelection={(kind) =>
+                dispatch({ type: 'TRANSFORM_SELECTION', kind })
+              }
+              onSwapLayers12={() => dispatch({ type: 'SWAP_LAYERS_1_2' })}
+              onRespaceReset={() => dispatch({ type: 'RESPACE_RESET' })}
               onBackspace={() => dispatch({ type: 'BACKSPACE' })}
               onCancelPending={() => dispatch({ type: 'CANCEL_PENDING' })}
               onClose={() => updateFloatingPadState({ isOpen: false })}
+            />
+          )}
+
+          {showNavigator && !focusMode && (
+            <FloatingNavigatorPanel
+              score={score}
+              activeCell={activeCell}
+              playingAddress={playingAddress}
+              zoomPercent={zoomPercent}
+              onChangeZoom={setZoomPercent}
+              onSelectAddress={(addr) =>
+                dispatch({ type: 'SET_ACTIVE_CELL', address: addr })
+              }
+              onClose={() => setShowNavigator(false)}
             />
           )}
 
@@ -2978,6 +3236,75 @@ export default function App() {
           });
         }}
       />
+
+      {showQuickStart && (
+        <QuickStartModal
+          recentScores={projectsForHome}
+          defaultNotasi={prefs.notasiDefault}
+          defaultLaras={prefs.larasDefault}
+          defaultPathet={prefs.pathetDefault}
+          defaultTempo={prefs.tempoDefault}
+          defaultPaper={prefs.kertasDefault}
+          onCreateScore={(newScore) => {
+            stopPlayback();
+            setReadOnlyShare(false);
+            localFileHandleRef.current = null;
+            setLocalFileName(null);
+            rawDispatch({ type: 'LOAD_SCORE', score: newScore });
+            setCurrentPage('editor');
+          }}
+          onOpenScore={(proj) => {
+            stopPlayback();
+            setReadOnlyShare(false);
+            localFileHandleRef.current = null;
+            setLocalFileName(null);
+            skipNextAutoSaveRef.current = true;
+            rawDispatch({ type: 'LOAD_SCORE', score: proj });
+            setCurrentPage('editor');
+          }}
+          onOpenLocalFile={() => void handleOpenFromComputer()}
+          onImportJsonFile={(f) => void handleImportJsonFile(f)}
+          onImportMidiFile={(f) => void handleImportMidiFile(f)}
+          onOpenClipboardImport={() => setShowClipboardImport(true)}
+          onOpenDownloadCenter={() => setShowDownloadCenter(true)}
+          onOpenWorksheetCreator={() => setShowWorksheetModal(true)}
+          onClose={() => setShowQuickStart(false)}
+        />
+      )}
+
+      {showEngravingModal && (
+        <EngravingHouseStyleModal
+          score={score}
+          prefs={prefs}
+          onUpdateScore={(patch, label) =>
+            dispatch({
+              type: 'UPDATE_SCORE_DIRECT',
+              label: label ?? 'Ubah aturan tata letak',
+              updater: (s) => ({ ...s, ...patch }),
+            })
+          }
+          onUpdatePrefs={handleUpdatePrefs}
+          onNotify={(type, message) =>
+            rawDispatch({ type: 'SET_TOAST', toast: { type, message } })
+          }
+          onClose={() => setShowEngravingModal(false)}
+        />
+      )}
+
+      {showWorksheetModal && (
+        <WorksheetModal
+          defaultLaras={prefs.larasDefault}
+          onCreateWorksheet={(wsScore) => {
+            stopPlayback();
+            setReadOnlyShare(false);
+            localFileHandleRef.current = null;
+            setLocalFileName(null);
+            rawDispatch({ type: 'LOAD_SCORE', score: wsScore });
+            setCurrentPage('editor');
+          }}
+          onClose={() => setShowWorksheetModal(false)}
+        />
+      )}
 
       <OfflineIndicator />
 

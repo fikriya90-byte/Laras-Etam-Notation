@@ -487,4 +487,39 @@ test('Arsip cadangan lengkap: validasi skema, round-trip base64, serta pemulihan
   clearGuestProjects();
 });
 
+test('Wildcard metadata, House Style JSON round-trip, dan Snapshot Diff berjalan akurat', async () => {
+  const {
+    resolveScoreWildcards,
+    extractHouseStyleFromScore,
+    parseHouseStyleJson,
+    computeSnapshotDiff,
+  } = await import('../src/notasi/wildcards');
+  const raja = createRajaManggalaScore();
+
+  const resolved = resolveScoreWildcards('$Title · $Laras ($PageNum/$TotalPages)', raja, 2, 4);
+  assert.equal(resolved, 'Ladrang RÅJÅ MANGGÅLÅ · Pélog (2/4)');
+
+  const style = extractHouseStyleFromScore(raja, 'Uji Gaya');
+  const reparsed = parseHouseStyleJson(JSON.stringify(style));
+  assert.ok(reparsed);
+  assert.equal(reparsed.nama, 'Uji Gaya');
+  assert.equal(reparsed.fontSizePt, 18);
+
+  const modified = createRajaManggalaScore();
+  modified.tempo = 80;
+  modified.bagian[0].instrumen[0].gatra[0].sel[0].token = [
+    { tipe: 'nada', derajat: 6, oktaf: 0, mod: [], plesedan: null },
+  ];
+  const diff = computeSnapshotDiff(modified, raja);
+  assert.ok(diff.metadataChanges.some((m) => m.includes('80')));
+  assert.ok(diff.changedCellCount >= 1);
+});
+
+test('auth/unauthorized-domain menghasilkan pesan ramah deployment GitHub Pages', async () => {
+  const { mapFirebaseAuthError } = await import('../src/account/authService');
+  const mapped = mapFirebaseAuthError({ code: 'auth/unauthorized-domain' });
+  assert.equal(mapped.code, 'auth/unauthorized-domain');
+  assert.ok(mapped.message.includes('Authorized domains'));
+});
+
 

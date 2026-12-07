@@ -55,6 +55,12 @@ export function mapFirebaseAuthError(err: unknown): AuthErrorFriendly {
         code,
         message: 'Demi keamanan, silakan keluar lalu masuk kembali sebelum menghapus akun.',
       };
+    case 'auth/unauthorized-domain':
+      return {
+        code,
+        message:
+          'Domain situs ini belum diizinkan di Firebase Console. Tambahkan domain GitHub Pages Anda di Authentication > Settings > Authorized domains.',
+      };
     default:
       return {
         code,

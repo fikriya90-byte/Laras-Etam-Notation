@@ -32,7 +32,13 @@ const TOUR_KEY = `${GUEST_PREFIX}laras_etam_tour_done_v3`;
 const SNAPSHOTS_KEY = `${GUEST_PREFIX}laras_etam_snapshots_v3`;
 const FLOATING_PAD_KEY = `${GUEST_PREFIX}laras_etam_floating_pad_v1`;
 
-export type FloatingPadTabId = 'nada' | 'kolotomik' | 'kendhang' | 'vokal' | 'penanda';
+export type FloatingPadTabId =
+  | 'nada'
+  | 'kolotomik'
+  | 'kendhang'
+  | 'vokal'
+  | 'penanda'
+  | 'transformasi';
 
 export interface FloatingPadState {
   x: number;
@@ -122,6 +128,8 @@ export const DEFAULT_PREFERENCES: EditorPreferences = {
   tampilkanStatusBar: true,
   modeInputDurasi: 'durasiSebelumNada',
   pengingatLarasBaris: true,
+  deskTexture: 'klasik',
+  tampilkanPenandaTersembunyi: false,
   kamusPemutaran: DEFAULT_PLAYBACK_DICTIONARY,
   pintasan: DEFAULT_SHORTCUTS,
 };

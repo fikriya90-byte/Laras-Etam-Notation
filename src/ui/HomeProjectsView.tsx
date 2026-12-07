@@ -33,6 +33,7 @@ interface HomeProjectsViewProps {
   onOpenClipboardImport: () => void;
   onGoToAccount: () => void;
   onOpenDownloadCenter: () => void;
+  onOpenQuickStart: () => void;
 }
 
 export const HomeProjectsView: React.FC<HomeProjectsViewProps> = ({
@@ -51,6 +52,7 @@ export const HomeProjectsView: React.FC<HomeProjectsViewProps> = ({
   onOpenClipboardImport,
   onGoToAccount,
   onOpenDownloadCenter,
+  onOpenQuickStart,
 }) => {
   const [query, setQuery] = useState('');
   const [larasFilter, setLarasFilter] = useState<'semua' | Laras>('semua');
@@ -102,6 +104,15 @@ export const HomeProjectsView: React.FC<HomeProjectsViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenQuickStart}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-[#7A4A2B] hover:bg-[#613920] text-white dark:bg-[#E2A875] dark:text-[#15120F] text-xs font-semibold cursor-pointer whitespace-nowrap"
+            >
+              <FilePlus2 className="w-3.5 h-3.5" />
+              <span>Partitur Baru (Setup)</span>
+            </button>
+
             <DownloadCenterTriggerButton onClick={onOpenDownloadCenter} variant="home" />
 
             <button

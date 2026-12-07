@@ -217,7 +217,9 @@ export interface Score {
   cetakHitamPutih?: boolean; // F10.6
   jarakBarisPx?: number; // F10.2
   jarakSistemPx?: number; // F10.2
+  fontSizePt?: number; // Ukuran teks not (Engraving Rules)
   gayaStaf?: string; // F10.3
+  formatTerkunci?: boolean; // Lock Format (Ctrl+Shift+L)
   aturanPenulisan?: EngravingRules; // F10.5
   bentukGendhing: BentukGendhing;
   bagian: Section[];
@@ -345,6 +347,8 @@ export interface EditorPreferences {
   tampilkanStatusBar: boolean;
   modeInputDurasi: 'durasiSebelumNada' | 'nadaSebelumDurasi';
   pengingatLarasBaris: boolean;
+  deskTexture?: 'klasik' | 'jati' | 'slate';
+  tampilkanPenandaTersembunyi?: boolean;
   kamusPemutaran: PlaybackDictionaryConfig;
   pintasan: EditorShortcutMap;
 }

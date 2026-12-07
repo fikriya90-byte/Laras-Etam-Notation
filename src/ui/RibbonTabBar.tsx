@@ -3,12 +3,15 @@ import {
   ArrowDownUp,
   CheckCircle2,
   ClipboardPaste,
+  Compass,
   Copy,
   Eye,
   FilePlus2,
+  GraduationCap,
   HelpCircle,
   Keyboard,
   Layers,
+  Lock,
   Maximize2,
   Music,
   Play,
@@ -62,8 +65,17 @@ interface RibbonTabBarProps {
   layerFilter: 'all' | LayerNumber;
   hideEmptyTracks: boolean;
   showVirtualKeyboard: boolean;
+  navigatorOpen: boolean;
+  showHandles: boolean;
+  deskTexture: 'klasik' | 'jati' | 'slate';
   pinnedActions: string[];
   onTogglePinAction: (id: string) => void;
+  onOpenQuickStart: () => void;
+  onOpenEngraving: () => void;
+  onToggleNavigator: () => void;
+  onToggleShowHandles: () => void;
+  onChangeDeskTexture: (d: 'klasik' | 'jati' | 'slate') => void;
+  onOpenWorksheet: () => void;
   onChangeNotasi: (m: NotationMode) => void;
   onChangeInputAktif: (m: 'angka' | 'kepatihan') => void;
   onChangeLayer: (l: LayerNumber) => void;
@@ -131,8 +143,17 @@ export const RibbonTabBar: React.FC<RibbonTabBarProps> = ({
   layerFilter,
   hideEmptyTracks,
   showVirtualKeyboard,
+  navigatorOpen,
+  showHandles,
+  deskTexture,
   pinnedActions,
   onTogglePinAction,
+  onOpenQuickStart,
+  onOpenEngraving,
+  onToggleNavigator,
+  onToggleShowHandles,
+  onChangeDeskTexture,
+  onOpenWorksheet,
   onChangeNotasi,
   onChangeInputAktif,
   onChangeLayer,
@@ -293,6 +314,16 @@ export const RibbonTabBar: React.FC<RibbonTabBarProps> = ({
       <div className="px-3 md:px-5 py-2 flex items-center gap-2 overflow-x-auto bg-white/75 dark:bg-[#1E1A16]/90">
         {tab === 'beranda' && (
           <>
+            <button
+              type="button"
+              onClick={onOpenQuickStart}
+              title={`Mulai Cepat / Partitur Baru (${formatShortcutForOS('Ctrl+N')})`}
+              className={btnCls}
+            >
+              <FilePlus2 className="w-3.5 h-3.5 text-[#7A4A2B] dark:text-[#E2A875]" />
+              <span>Baru...</span>
+            </button>
+            <span className="h-5 w-px bg-[#DDD5C8] dark:bg-[#3A342C] mx-0.5" />
             <button type="button" onClick={onUndo} disabled={!canUndo} className={btnCls}>
               <Undo2 className="w-3.5 h-3.5" />
               <span>Undo</span>
@@ -565,6 +596,33 @@ export const RibbonTabBar: React.FC<RibbonTabBarProps> = ({
               />
               <span>Cetak Hitam Putih</span>
             </label>
+            <span className="h-5 w-px bg-[#DDD5C8] dark:bg-[#3A342C] mx-0.5" />
+            <button
+              type="button"
+              onClick={onOpenEngraving}
+              title={`Aturan Ukiran & House Style (${formatShortcutForOS('Ctrl+Shift+E')})`}
+              className={btnCls}
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              <span>Engraving &amp; House Style</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onUpdateScore(
+                  { formatTerkunci: !score.formatTerkunci },
+                  score.formatTerkunci ? 'Buka kunci format' : 'Kunci format'
+                )
+              }
+              className={`${btnCls} ${
+                score.formatTerkunci
+                  ? 'border-[#7A4A2B] text-[#7A4A2B] dark:border-[#E2A875] dark:text-[#E2A875]'
+                  : ''
+              }`}
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>{score.formatTerkunci ? 'Format Terkunci' : 'Kunci Format'}</span>
+            </button>
           </>
         )}
 
@@ -642,6 +700,45 @@ export const RibbonTabBar: React.FC<RibbonTabBarProps> = ({
               <Maximize2 className="w-3.5 h-3.5" />
               <span>{focusMode ? 'Keluar Fokus' : 'Mode Fokus'}</span>
             </button>
+            <button
+              type="button"
+              onClick={onToggleNavigator}
+              title={`Tampilkan atau sembunyikan peta Navigator (${formatShortcutForOS('Ctrl+Alt+N')})`}
+              className={`${btnCls} ${
+                navigatorOpen
+                  ? 'border-[#7A4A2B] text-[#7A4A2B] dark:border-[#E2A875] dark:text-[#E2A875]'
+                  : ''
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>Navigator</span>
+            </button>
+            <button
+              type="button"
+              onClick={onToggleShowHandles}
+              title={`Tampilkan penanda geser & jangkar tersembunyi (${formatShortcutForOS('Ctrl+Shift+H')})`}
+              className={`${btnCls} ${
+                showHandles
+                  ? 'border-[#7A4A2B] text-[#7A4A2B] dark:border-[#E2A875] dark:text-[#E2A875]'
+                  : ''
+              }`}
+            >
+              <span>{showHandles ? 'Jangkar Tampil' : 'Penanda Jangkar'}</span>
+            </button>
+            <label className="inline-flex items-center gap-1.5 text-xs shrink-0">
+              <span>Meja:</span>
+              <select
+                value={deskTexture}
+                onChange={(e) =>
+                  onChangeDeskTexture(e.target.value as 'klasik' | 'jati' | 'slate')
+                }
+                className="rounded border border-[#DDD5C8] dark:border-[#3A342C] bg-white dark:bg-[#1E1A16] px-2 py-1 text-xs"
+              >
+                <option value="klasik">Kertas Klasik</option>
+                <option value="jati">Kayu Jati Karaton</option>
+                <option value="slate">Slate Studio</option>
+              </select>
+            </label>
             <button type="button" onClick={onToggleInspector} className={btnCls}>
               <Eye className="w-3.5 h-3.5" />
               <span>{inspectorOpen ? 'Tutup Inspektor' : 'Buka Inspektor'}</span>
@@ -692,6 +789,10 @@ export const RibbonTabBar: React.FC<RibbonTabBarProps> = ({
             <button type="button" onClick={onOpenMotifLibrary} className={btnCls}>
               <Sparkles className="w-3.5 h-3.5" />
               <span>Pustaka Motif (F18)</span>
+            </button>
+            <button type="button" onClick={onOpenWorksheet} className={btnCls}>
+              <GraduationCap className="w-3.5 h-3.5" />
+              <span>Lembar Latihan</span>
             </button>
             <button type="button" onClick={onOpenClipboardImport} className={btnCls}>
               <ClipboardPaste className="w-3.5 h-3.5" />

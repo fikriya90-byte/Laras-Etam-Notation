@@ -12,10 +12,11 @@ import {
 } from '../model/types';
 import { getGatraDurationBeats } from '../model/validation';
 import { KRIDHAMARDAWA_CREDIT } from '../notasi/kridhamardawa';
+import { resolveScoreWildcards } from '../notasi/wildcards';
 import { KepatihanTokenView } from './KepatihanTokenView';
 import { AngkaTokenView } from './AngkaTokenView';
 import { getCellLayerTokens, getSelectedCellIndices } from '../editor/reducer';
-import { Copy, CornerDownLeft, FilePlus2, Plus, Trash2 } from 'lucide-react';
+import { Copy, CornerDownLeft, FilePlus2, Lock, Plus, Trash2 } from 'lucide-react';
 
 export type CanvasViewMode = 'page' | 'continuous' | 'panorama' | 'parts';
 
@@ -36,6 +37,8 @@ interface ScoreCanvasProps {
   useNativeFont: boolean;
   enableSs01?: boolean;
   istirahatPanjangOtomatis?: boolean;
+  deskTexture?: 'klasik' | 'jati' | 'slate';
+  showHandles?: boolean;
   readOnly?: boolean;
   onSelectCell: (addr: CellAddress, extendSelection?: boolean) => void;
   onUpdateLirik: (addr: CellAddress, lirik: string) => void;
@@ -226,6 +229,8 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
   useNativeFont,
   enableSs01 = false,
   istirahatPanjangOtomatis = true,
+  deskTexture = 'klasik',
+  showHandles = false,
   readOnly = false,
   onSelectCell,
   onUpdateLirik,
@@ -241,6 +246,14 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
 }) => {
   const [expandedLongRestKey, setExpandedLongRestKey] = useState<string | null>(null);
   const draggingRef = useRef(false);
+
+  const fontSizePt = score.fontSizePt ?? 18;
+  const deskBgClass =
+    deskTexture === 'jati'
+      ? 'bg-[#E3D3BE] dark:bg-[#1A140E]'
+      : deskTexture === 'slate'
+      ? 'bg-[#DDE3EA] dark:bg-[#11151B]'
+      : '';
 
   const scale = zoomPercent / 100;
   const gatraCols = Math.max(1, Math.min(8, score.gatraPerBaris || 4));
@@ -311,7 +324,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
       >
         {gatra.teksSistem && (
           <div className="mb-1 text-[11px] font-semibold text-[#7A4A2B] dark:text-[#E2A875]">
-            {gatra.teksSistem}
+            {resolveScoreWildcards(gatra.teksSistem, score)}
           </div>
         )}
 
@@ -431,12 +444,17 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
                   aria-label={`Bagian ${bagianIdx + 1} gatra ${gatraIdx + 1} ketukan ${selIdx + 1}`}
                   className={`relative min-w-[1.85rem] min-h-[2.45rem] px-1 pt-2.5 pb-1 flex flex-col items-center justify-center rounded-sm text-[17pt] transition-colors focus-visible:outline-2 focus-visible:outline-[#7A4A2B] ${hl}`}
                 >
+                  {showHandles && (cell.offsetX || activeTokens.some((t) => t.tipe === 'nada' && (t.offsetX || t.offsetY))) && (
+                    <span className="no-print absolute -top-2 left-1/2 -translate-x-1/2 px-1 bg-[#7A4A2B] text-white text-[8px] font-mono-tabular leading-tight">
+                      ↔{cell.offsetX ?? 0}px
+                    </span>
+                  )}
                   {renderTokenGroup(
                     activeTokens,
                     notationMode,
                     useNativeFont,
                     enableSs01,
-                    18
+                    fontSizePt
                   )}
                   {layerFilter === 'all' &&
                     otherLayers.map((ly) => {
@@ -447,7 +465,13 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
                           className="text-[10px] leading-none opacity-65 text-[#7A4A2B] dark:text-[#E2A875] mt-0.5"
                           title={`Lapisan ${ly}`}
                         >
-                          {renderTokenGroup(polyTokens, notationMode, useNativeFont, enableSs01, 11)}
+                          {renderTokenGroup(
+                            polyTokens,
+                            notationMode,
+                            useNativeFont,
+                            enableSs01,
+                            Math.max(10, Math.round(fontSizePt * 0.62))
+                          )}
                         </span>
                       );
                     })}
@@ -640,7 +664,25 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
           )}
         </div>
 
-        <div className={viewMode === 'panorama' ? 'flex items-start gap-3 overflow-x-auto pb-2' : 'space-y-2.5'}>
+        <div className={viewMode === 'panorama' ? 'flex items-start gap-3 overflow-x-auto pb-2 relative' : 'space-y-2.5'}>
+          {viewMode === 'panorama' && (
+            <div className="no-print sticky left-0 z-10 w-24 shrink-0 self-stretch bg-[#F0EBE2]/95 dark:bg-[#27221C]/95 border border-[#DDD5C8] dark:border-[#3A342C] rounded-sm p-2 flex flex-col justify-between text-[10px] shadow-sm">
+              <div>
+                <div className="font-semibold text-[#7A4A2B] dark:text-[#E2A875] truncate">
+                  {ins.label || INSTRUMENT_LABELS[ins.jenis]}
+                </div>
+                <div className="text-[#6B6257] dark:text-[#B5AB9C] mt-0.5">
+                  {score.laras === 'slendro' ? 'Sléndro' : 'Pélog'}
+                </div>
+                <div className="text-[#6B6257] dark:text-[#B5AB9C]">
+                  {PATHEK_LABEL[score.pathet] ?? score.pathet}
+                </div>
+              </div>
+              <div className="font-mono-tabular text-[9px] text-[#6B6257] dark:text-[#B5AB9C] pt-2 border-t border-[#DDD5C8] dark:border-[#3A342C]">
+                {ins.gatra.length} gtr
+              </div>
+            </div>
+          )}
           {rows.map((rowSlots, rIdx) => (
             <div
               key={rIdx}
@@ -700,7 +742,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
     );
   };
 
-  const renderScoreHeader = (subtitleSuffix?: string) => (
+  const renderScoreHeader = (subtitleSuffix?: string, pageNum = 1, totalPages = 1) => (
     <header
       onClick={() => !readOnly && onOpenHeaderModal()}
       role={readOnly ? undefined : 'button'}
@@ -711,10 +753,19 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
       title={readOnly ? undefined : 'Klik untuk menyunting judul, laras, pathet, atau bentuk gendhing'}
       className={`${
         readOnly ? '' : 'cursor-pointer hover:bg-[#F0EBE2]/40 dark:hover:bg-[#27221C]/40'
-      } border-b border-[#DDD5C8] dark:border-[#3A342C] pb-5 mb-6 text-center rounded-md px-4 py-2 transition-colors`}
+      } relative border-b border-[#DDD5C8] dark:border-[#3A342C] pb-5 mb-6 text-center rounded-md px-4 py-2 transition-colors`}
     >
+      {score.formatTerkunci && (
+        <span
+          title="Format tata letak terkunci"
+          className="no-print absolute top-2 right-2 inline-flex items-center gap-1 text-[10px] font-mono-tabular text-[#7A4A2B] dark:text-[#E2A875] border border-[#DDD5C8] dark:border-[#3A342C] px-1.5 py-0.5 rounded bg-white dark:bg-[#1E1A16]"
+        >
+          <Lock className="w-2.5 h-2.5" />
+          <span>Terkunci</span>
+        </span>
+      )}
       <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight text-[#1F1B16] dark:text-[#F3EFE8] text-balance">
-        {score.judul || 'Tanpa Judul'}
+        {resolveScoreWildcards(score.judul || 'Tanpa Judul', score, pageNum, totalPages)}
       </h1>
       <p className="mt-1.5 text-sm font-medium text-[#6B6257] dark:text-[#B5AB9C]">
         Laras {score.laras === 'slendro' ? 'Sléndro' : 'Pélog'} · Pathet{' '}
@@ -731,13 +782,17 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
         {score.pengarang && (
           <>
             <span aria-hidden="true">·</span>
-            <span className="font-sans">{score.pengarang}</span>
+            <span className="font-sans">
+              {resolveScoreWildcards(score.pengarang, score, pageNum, totalPages)}
+            </span>
           </>
         )}
         {score.sumber && (
           <>
             <span aria-hidden="true">·</span>
-            <span className="font-sans italic">{score.sumber}</span>
+            <span className="font-sans italic">
+              {resolveScoreWildcards(score.sumber, score, pageNum, totalPages)}
+            </span>
           </>
         )}
       </div>
@@ -770,7 +825,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
 
     return (
       <div
-        className="flex-1 overflow-auto p-4 md:p-8 flex flex-col items-center gap-8"
+        className={`flex-1 overflow-auto p-4 md:p-8 flex flex-col items-center gap-8 ${deskBgClass}`}
         onMouseUp={() => {
           draggingRef.current = false;
         }}
@@ -789,7 +844,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
                 transform: scale !== 1 ? `scale(${scale})` : undefined,
               }}
             >
-              {renderScoreHeader(`Bagian Instrumen: ${INSTRUMENT_LABELS[jenis]}`)}
+              {renderScoreHeader(`Bagian Instrumen: ${INSTRUMENT_LABELS[jenis]}`, pIdx + 1, allTypes.length)}
               <div className="space-y-6">
                 {score.bagian.map((bag, bIdx) => {
                   if (score.nomorGatra === 'reset') runningBar = 1;
@@ -841,7 +896,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
 
   return (
     <div
-      className="flex-1 overflow-auto p-4 md:p-8 flex flex-col items-center gap-8"
+      className={`flex-1 overflow-auto p-4 md:p-8 flex flex-col items-center gap-8 ${deskBgClass}`}
       onMouseUp={() => {
         draggingRef.current = false;
       }}
@@ -864,7 +919,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
             marginBottom: scale > 1 ? `${(scale - 1) * 420}px` : undefined,
           }}
         >
-          {pageIdx === 0 && renderScoreHeader()}
+          {pageIdx === 0 && renderScoreHeader(undefined, pageIdx + 1, pages.length)}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: `${systemGapPx}px` }}>
             {pageSections.map(({ b: bagian, idx: bagianIdx }) => {

@@ -152,8 +152,17 @@ export const HelpModal: React.FC<HelpModalProps> = ({ onClose }) => {
                     <tr><td className="py-1.5 font-mono-tabular">Tab / {formatShortcutForOS('Ctrl+Enter')}</td><td>Sisipkan gatra baru</td></tr>
                     <tr><td className="py-1.5 font-mono-tabular">{formatShortcutForOS('Ctrl+Z')} / {formatShortcutForOS('Ctrl+Y')}</td><td>Undo / Redo (hingga 200 langkah)</td></tr>
                     <tr><td className="py-1.5 font-mono-tabular">{formatShortcutForOS('Ctrl+F')} / {formatShortcutForOS('Ctrl+G')}</td><td>Cari &amp; Ganti / Pergi ke Gatra</td></tr>
+                    <tr><td className="py-1.5 font-mono-tabular">{formatShortcutForOS('Ctrl+N')}</td><td>Quick Start / Partitur Baru</td></tr>
                     <tr><td className="py-1.5 font-mono-tabular">{formatShortcutForOS('Ctrl+O')} / {formatShortcutForOS('Ctrl+S')} / {formatShortcutForOS('Ctrl+Shift+S')}</td><td>Buka / Simpan File Komputer (.json)</td></tr>
-                    <tr><td className="py-1.5 font-mono-tabular">{formatShortcutForOS('Alt+K')}</td><td>Buka / Tutup Papan Nada Floating</td></tr>
+                    <tr><td className="py-1.5 font-mono-tabular">{formatShortcutForOS('Ctrl+B')} / {formatShortcutForOS('Ctrl+Shift+B')}</td><td>Tambah Gatra di Akhir / Setelah Aktif</td></tr>
+                    <tr><td className="py-1.5 font-mono-tabular">Shift+P</td><td>Tampilan Panorama Mendatar</td></tr>
+                    <tr><td className="py-1.5 font-mono-tabular">{formatShortcutForOS('Alt+K')} / {formatShortcutForOS('Ctrl+Alt+K')}</td><td>Buka / Tutup Papan Nada Floating (F7–F12)</td></tr>
+                    <tr><td className="py-1.5 font-mono-tabular">{formatShortcutForOS('Ctrl+Alt+N')}</td><td>Buka / Tutup Navigator Mini-Map</td></tr>
+                    <tr><td className="py-1.5 font-mono-tabular">{formatShortcutForOS('Ctrl+Shift+I')}</td><td>Buka / Tutup Panel Inspektor</td></tr>
+                    <tr><td className="py-1.5 font-mono-tabular">{formatShortcutForOS('Ctrl+Shift+E')}</td><td>Engraving Rules &amp; House Style</td></tr>
+                    <tr><td className="py-1.5 font-mono-tabular">{formatShortcutForOS('Ctrl+Shift+H')}</td><td>Tampilkan / Sembunyikan Penanda Jangkar</td></tr>
+                    <tr><td className="py-1.5 font-mono-tabular">{formatShortcutForOS('Ctrl+Shift+N')} / {formatShortcutForOS('Ctrl+0')}</td><td>Reset Spasi Manual / Zoom 100%</td></tr>
+                    <tr><td className="py-1.5 font-mono-tabular">F7 – F12</td><td>Pindah Tab Papan Nada Floating (Nada..Transformasi)</td></tr>
                     <tr><td className="py-1.5 font-mono-tabular">F11</td><td>Mode Fokus Layar Penuh</td></tr>
                   </tbody>
                 </table>

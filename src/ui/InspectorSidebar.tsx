@@ -32,6 +32,7 @@ import {
   ValidationIssue,
 } from '../model/types';
 import { NADA_DASAR_FREQS } from '../notasi/tuning';
+import { computeSnapshotDiff } from '../notasi/wildcards';
 import { getCellLayerTokens } from '../editor/reducer';
 import { INSTRUMENT_LABELS } from '../render/ScoreCanvas';
 
@@ -146,6 +147,7 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
   const [tab, setTab] = useState<InspectorTab>(initialTab ?? 'elemen');
   const [navQuery, setNavQuery] = useState('');
   const [snapshotName, setSnapshotName] = useState('');
+  const [compareSnapId, setCompareSnapId] = useState<string | null>(null);
 
   React.useEffect(() => {
     if (initialTab) setTab(initialTab);
@@ -958,6 +960,15 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
+                            onClick={() =>
+                              setCompareSnapId((cur) => (cur === snap.id ? null : snap.id))
+                            }
+                            className="text-[#2F6F4A] dark:text-[#7CC79A] font-semibold hover:underline"
+                          >
+                            {compareSnapId === snap.id ? 'Tutup Banding' : 'Bandingkan'}
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => onRestoreSnapshot(snap)}
                             className="text-[#7A4A2B] dark:text-[#E2A875] font-semibold hover:underline"
                           >
@@ -972,6 +983,33 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                           </button>
                         </div>
                       </div>
+                      {compareSnapId === snap.id && (() => {
+                        const diff = computeSnapshotDiff(score, snap.score);
+                        return (
+                          <div className="mt-1.5 pt-1.5 border-t border-dashed border-[#DDD5C8] dark:border-[#3A342C] text-[10px] space-y-1 bg-[#F7F4EE]/70 dark:bg-[#27221C]/60 p-1.5 rounded">
+                            <div className="font-semibold text-[#1F1B16] dark:text-[#F3EFE8]">
+                              Perbandingan vs Versi Aktif: {diff.changedCellCount} ketukan berubah ·{' '}
+                              {diff.gatraDelta >= 0 ? `+${diff.gatraDelta}` : diff.gatraDelta} gatra
+                            </div>
+                            {diff.metadataChanges.map((m, idx) => (
+                              <div key={idx} className="text-[#8A5A00] dark:text-[#F0C070]">
+                                • {m}
+                              </div>
+                            ))}
+                            {diff.sectionDiffs.map((sd, idx) => (
+                              <div
+                                key={idx}
+                                className="flex items-center justify-between text-[#6B6257] dark:text-[#B5AB9C]"
+                              >
+                                <span className="truncate">{sd.label}</span>
+                                <span className="font-mono-tabular">
+                                  {sd.gatraSnap}→{sd.gatraNow} gtr ({sd.changedCells} ubah)
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      })()}
                     </div>
                   );
                 })
